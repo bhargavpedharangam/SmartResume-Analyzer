@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Resume Analyzer</title>
+</head>
+<body>
+    <h2>Upload Resume</h2>
+
+    <form id="uploadForm">
+        <input type="file" name="resume" required />
+        <button type="submit">Analyze</button>
+    </form>
+
+    <div id="result"></div>
+
+    <script>
+        const form = document.getElementById("uploadForm");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(form);
+
+            const response = await fetch("http://localhost:5000/analyze", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            const resultDiv = document.getElementById("result");
+
+            if (data.error) {
+                resultDiv.innerHTML = "<b style='color:red;'>Error:</b> " + data.error;
+                return;
+            }
+
+            resultDiv.innerHTML = `
+                <h3>Score: ${data.score_percent}%</h3>
+                <p><b>Sector:</b> ${data.sector}</p>
+                <p><b>Average Salary (India):</b> ${data.salary_range_india}</p>
+
+                <h4>Top Roles:</h4>
+                <ul>
+                    ${(data.top_roles || []).map(role => `<li>${role}</li>`).join("")}
+                </ul>
+
+                <h4>Weaknesses:</h4>
+                <ul>
+                    ${(data.weaknesses || []).map(w => `<li>${w}</li>`).join("")}
+                </ul>
+
+                <h4>Improvement Tips:</h4>
+                <ul>
+                    ${(data.improvement_tips || []).map(t => `<li>${t}</li>`).join("")}
+                </ul>
+            `;
+        });
+    </script>
+</body>
+</html>
